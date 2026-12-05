@@ -27,4 +27,15 @@ uploads/logos/*
 !uploads/logos/.gitkeep
 
 # Environment files
+.env
+.env.*
+!.env.example
 .env.local
+
+# Tests, Coverage & CI/Security reports
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.scannerwork/
+trivy-report*

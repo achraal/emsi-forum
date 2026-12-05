@@ -6,7 +6,15 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
+# Virtual environments & secrets
 .venv
 .env
+.env.*
+!.env.example
 uploads/
+
+# Tests & Coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
