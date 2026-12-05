@@ -19,6 +19,7 @@ import MapNavigator from './MapNavigator';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import SettingsScreen from '../screens/forum/SettingsScreen';
 import AdminDashboardScreen from '../screens/admin/AdminDashboardScreen';
+import RagChatScreen from '../screens/forum/RagChatScreen';
 
 // Écrans Protégés (Stack secondaire hors-barre)
 import AnnouncementsScreen from '../screens/forum/AnnouncementsScreen';
@@ -162,6 +163,7 @@ export default function AppNavigator() {
                     <Stack.Screen name="Satisfaction" component={SatisfactionScreen} />
                     <Stack.Screen name="EnterpriseDetail" component={EnterpriseDetailScreen} />
                     <Stack.Screen name="ScanBadge" component={ScanBadgeScreen} />
+                    <Stack.Screen name="RagChat" component={RagChatScreen} />
                 </>
             ) : (
                 // --- ZONE PUBLIQUE ---

@@ -1,8 +1,8 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Lecture directe de la variable d'environnement avec une valeur par défaut de secours
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.11.118:8000';
+// Lecture directe de la variable d'environnement
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const api = axios.create({
     baseURL: API_URL,

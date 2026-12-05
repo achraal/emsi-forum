@@ -40,6 +40,7 @@ export type RootStackParamList = {
     Settings: undefined;
     Login: undefined;
     Signup: undefined;
+    RagChat: undefined;
 };
 
 // 4. Helpers de typage pour les props des écrans
