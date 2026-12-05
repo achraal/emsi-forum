@@ -281,6 +281,43 @@ export default function HomeScreen() {
                             </View>
                         </TouchableOpacity>
                     </View>
+                    
+
+                    {/* Carte d'accès Assistant RAG Multimodal */}
+                    <TouchableOpacity
+                        style={[
+                            styles.aiAssistantCard,
+                            {
+                                backgroundColor: colors.secondaryContainer,
+                                borderColor: colors.primary,
+                            },
+                        ]}
+                        onPress={() => navigation.navigate('RagChat' as any)}
+                        activeOpacity={0.85}
+                    >
+                        <View style={styles.qrCardLeft}>
+                            <View style={[styles.qrIconBox, { backgroundColor: colors.primary }]}>
+                                <MaterialIcons name="auto-awesome" size={24} color={colors.onPrimary} />
+                            </View>
+                            <View style={styles.qrTextCol}>
+                                <View style={styles.aiTagRow}>
+                                    <Text style={[styles.qrTag, { color: colors.primary }]}>
+                                        IA Multimodale • Texte & Vision
+                                    </Text>
+                                </View>
+                                <Text style={[styles.qrTitle, { color: colors.onSurface }]}>
+                                    EMSI Assistant RAG
+                                </Text>
+                                <Text style={[styles.qrSubtitle, { color: colors.onSurfaceVariant }]}>
+                                    Filières, campus, brochures ou analyse photo
+                                </Text>
+                            </View>
+                        </View>
+                        <View style={[styles.qrExpandBtn, { backgroundColor: colors.surfaceContainerLowest }]}>
+                            <MaterialIcons name="arrow-forward" size={20} color={colors.primary} />
+                        </View>
+                    </TouchableOpacity>
+                
                 </View>
 
                 {/* Highlight / Keynote Section */}
@@ -986,5 +1023,19 @@ const styles = StyleSheet.create({
     headerLogo: {
         width: 45,
         height: 42,
+    },
+    aiAssistantCard: {
+        marginTop: 2,
+        borderRadius: 16,
+        padding: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderWidth: 1,
+    },
+    aiTagRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 2,
     },
 });

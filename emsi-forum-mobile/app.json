@@ -25,7 +25,10 @@
     "plugins": [
       "expo-web-browser",
       "expo-sharing",
-      "expo-font"
+      "expo-font",
+      "expo-image",
+      "expo-splash-screen",
+      "expo-status-bar"
     ],
     "experiments": {
       "reactCompiler": true
