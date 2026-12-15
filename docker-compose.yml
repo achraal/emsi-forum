@@ -1,17 +1,78 @@
-version: '3.8'
+# version: '3.8'
+
+# services:
+#   qdrant:
+#     image: qdrant/qdrant:latest
+#     container_name: qdrant
+#     restart: always
+#     ports:
+#       - "6333:6333" # Port REST API & Dashboard Web
+#       - "6334:6334" # Port gRPC
+#     volumes:
+#       - qdrant_storage:/qdrant/storage
+#     environment:
+#       - QDRANT__SERVICE__ENABLE_STATIC_CONTENT=true
+
+# volumes:
+#   qdrant_storage:
+
+
 
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+      POSTGRES_DB: emsi_forum
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d emsi_forum"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./emsi-forum-backend
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/emsi_forum
+      SECRET_KEY: ${SECRET_KEY:?à définir dans .env}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 1440
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: qdrant
-    restart: always
-    ports:
-      - "6333:6333" # Port REST API & Dashboard Web
-      - "6334:6334" # Port gRPC
+    ports: ["6333:6333", "6334:6334"]
     volumes:
       - qdrant_storage:/qdrant/storage
+
+  # Lourd (torch) : lancé seulement avec --profile rag. Ollama tourne sur la machine hôte.
+  rag:
+    build: ./emsi-forum-rag/backend_rag
+    profiles: ["rag"]
+    ports: ["8001:8001"]
     environment:
-      - QDRANT__SERVICE__ENABLE_STATIC_CONTENT=true
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      QDRANT_COLLECTION_NAME: emsi_multimodal_rag
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      EMBEDDING_MODEL: bge-m3
+      LLM_MODEL: qwen3.5:4b
+      CLIP_IMAGE_MODEL: clip-ViT-B-32
+      SECRET_KEY: ${SECRET_KEY}
+      ALGORITHM: HS256
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./emsi-forum-rag/backend_rag/data:/app/data
+    depends_on: [qdrant]
 
 volumes:
+  postgres_data:
+  uploads:
   qdrant_storage:
