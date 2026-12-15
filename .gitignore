@@ -3,7 +3,9 @@ node_modules/
 .venv/
 env/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
 
 # IDEs & Editors
 .idea/
@@ -19,12 +21,17 @@ Thumbs.db
 .expo/
 dist/
 web-build/
+*.tsbuildinfo
+npm-debug.*
+yarn-debug.*
+yarn-error.*
 
-# Uploads & local data (except gitkeep)
+# Uploads & local vector storage (except gitkeep)
 uploads/cvs/*
 !uploads/cvs/.gitkeep
 uploads/logos/*
 !uploads/logos/.gitkeep
+qdrant_storage/
 
 # Environment files
 .env
@@ -32,10 +39,13 @@ uploads/logos/*
 !.env.example
 .env.local
 
-# Tests, Coverage & CI/Security reports
+# Tests, Coverage, Logs & CI/Security reports
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 coverage.xml
 htmlcov/
+*.log
 .scannerwork/
 trivy-report*
