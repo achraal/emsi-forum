@@ -34,7 +34,7 @@ export default function Map2DScreen() {
     useEffect(() => {
         api.get<Enterprise[]>('/api/enterprises/')
             .then(response => {
-                const mappedStands = response.data.filter((e: Enterprise) => e.map_pos_x && e.map_pos_y);
+                const mappedStands = response.data.filter((e: Enterprise) => e.map_pos_x != null && e.map_pos_y != null);
                 setStands(mappedStands);
             })
             .catch(err => console.log("Erreur de chargement des stands :", err));
@@ -44,19 +44,11 @@ export default function Map2DScreen() {
         setRotation((prev) => (prev + 90) % 360);
     };
 
-    // Calcul des coordonnées transposées en fonction de la rotation
-    const getTransformedCoordinates = (x: number, y: number) => {
-        switch (rotation) {
-            case 90:
-                return { left: `${100 - y}%` as DimensionValue, top: `${x}%` as DimensionValue };
-            case 180:
-                return { left: `${100 - x}%` as DimensionValue, top: `${100 - y}%` as DimensionValue };
-            case 270:
-                return { left: `${y}%` as DimensionValue, top: `${100 - x}%` as DimensionValue };
-            default:
-                return { left: `${x}%` as DimensionValue, top: `${y}%` as DimensionValue };
-        }
-    };
+    // La boîte garde le ratio de l'image (876x744) : les % restent exacts sur tous les écrans.
+    // On pivote toute la boîte (image + points), donc aucun recalcul de coordonnées.
+    const turned = rotation % 180 !== 0;
+    const scale = Math.min(width / (turned ? 744 : 876), zoomContainerHeight / (turned ? 876 : 744));
+    const box = { width: 876 * scale, height: 744 * scale, transform: [{ rotate: `${rotation}deg` }] };
 
     return (
         <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
@@ -100,59 +92,27 @@ export default function Map2DScreen() {
                     cropWidth={width}
                     cropHeight={zoomContainerHeight}
                     imageWidth={width}
-                    imageHeight={width * 1.3}
+                    imageHeight={zoomContainerHeight}
                     minScale={1}
                     maxScale={4}
                 >
-                    <View style={[styles.mapContainer, { height: zoomContainerHeight }]}>
-                        <Image
-                            source={require('../../../assets/map.jpeg')}
-                            style={[
-                                styles.mapImage,
-                                { transform: [{ rotate: `${rotation}deg` }] }
-                            ]}
-                        />
-
-                        {stands.map((stand) => {
-                            const posX = Number(stand.map_pos_x) || 0;
-                            const posY = Number(stand.map_pos_y) || 0;
-
-                            const { left, top } = getTransformedCoordinates(posX, posY);
-
-                            return (
+                    <View style={[styles.mapContainer, { width, height: zoomContainerHeight }]}>
+                        <View style={box}>
+                            <Image source={require('../../../assets/map.jpeg')} style={styles.mapImage} />
+                            {stands.map((stand) => (
                                 <TouchableOpacity
                                     key={stand.id}
-                                    style={[
-                                        styles.markerContainer,
-                                        { left, top }
-                                    ]}
+                                    accessibilityLabel={stand.name}
+                                    style={[styles.marker, {
+                                        left: `${Number(stand.map_pos_x)}%` as DimensionValue,
+                                        top: `${Number(stand.map_pos_y)}%` as DimensionValue,
+                                    }]}
                                     onPress={() => navigation.navigate('EnterpriseDetail', { enterprise: stand })}
-                                    activeOpacity={0.8}
                                 >
-                                    <View
-                                        style={[
-                                            styles.dot,
-                                            {
-                                                backgroundColor: colors.primary,
-                                                borderColor: colors.surfaceContainerLowest
-                                            }
-                                        ]}
-                                    />
-                                    <Text
-                                        style={[
-                                            styles.markerText,
-                                            {
-                                                backgroundColor: colors.surfaceContainerLowest,
-                                                color: colors.onSurface,
-                                                borderColor: colors.surfaceContainerHighest
-                                            }
-                                        ]}
-                                    >
-                                        {stand.name}
-                                    </Text>
+                                    <View style={[styles.dot, { backgroundColor: colors.primary }]} />
                                 </TouchableOpacity>
-                            );
-                        })}
+                            ))}
+                        </View>
                     </View>
                 </ScalableImageZoom>
             </View>
@@ -211,37 +171,26 @@ const styles = StyleSheet.create({
 
     /* Map & Markers */
     mapContainer: {
-        width: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     mapImage: {
         width: '100%',
         height: '100%',
-        resizeMode: 'contain',
     },
-    markerContainer: {
+    marker: {
         position: 'absolute',
+        width: 24,
+        height: 24,
         alignItems: 'center',
-        transform: [{ translateX: -6 }, { translateY: -6 }],
+        justifyContent: 'center',
+        transform: [{ translateX: -12 }, { translateY: -12 }],
     },
     dot: {
-        width: 14,
-        height: 14,
-        borderRadius: 7,
-        borderWidth: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.2,
-        shadowRadius: 2,
-        elevation: 2,
-    },
-    markerText: {
-        fontFamily: 'Poppins-SemiBold',
-        fontSize: 10,
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 6,
-        marginTop: 2,
+        width: 8,
+        height: 8,
+        borderRadius: 4,
         borderWidth: 1,
-        elevation: 1,
+        borderColor: '#fff',
     },
 });

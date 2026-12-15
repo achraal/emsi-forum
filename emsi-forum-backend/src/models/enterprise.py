@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, Float
 from src.core.database import Base
 
 class Enterprise(Base):
@@ -15,3 +15,7 @@ class Enterprise(Base):
     description = Column(Text, nullable=True)
     # Profils recherchés (ex: "Ingénieur d'état en développement", "Data Scientist")
     target_profiles = Column(Text, nullable=True)
+
+    # Position du stand sur le plan (en % de l'image)
+    map_pos_x = Column(Float, nullable=True)
+    map_pos_y = Column(Float, nullable=True)
