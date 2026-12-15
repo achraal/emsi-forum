@@ -2,21 +2,23 @@
 
 <div align="center">
 
-![EMSI Forum Banner](https://img.shields.io/badge/EMSI-Forum_Entreprises_2027-006b31?style=for-the-badge&logo=mortarboard&logoColor=white)
+![EMSI Forum Banner](https://img.shields.io/badge/EMSI-Forum_Entreprises_2026-006b31?style=for-the-badge&logo=mortarboard&logoColor=white)
 <br/>
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.143+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Python](https://img.shields.io/badge/Python-3.13+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
-[![React Native](https://img.shields.io/badge/React_Native-0.86+-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactnative.dev)
-[![Expo](https://img.shields.io/badge/Expo-SDK_57-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Qdrant](https://img.shields.io/badge/Qdrant-Vector_DB-DC244C?style=flat-square&logo=qdrant&logoColor=white)](https://qdrant.tech)
+[![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactnative.dev)
+[![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com)
+[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](./emsi-forum-mobile/LICENSE)
 
 <p align="center">
   <b>Écosystème digital tout-en-un pour le Forum Entreprises de l'École Marocaine des Sciences de l'Ingénieur (EMSI).</b>
   <br />
-  Mise en relation étudiants-recruteurs, badges QR interactifs, CVthèque dématérialisée, plans 2D & 3D immersifs, notifications push et tableau de bord décisionnel.
+  Badges QR interactifs, CVthèque dématérialisée, plans 2D &amp; 3D Three.js, assistant IA RAG multimodal, notifications push et tableau de bord décisionnel.
 </p>
 
 [Fonctionnalités](#-fonctionnalités-clés) • [Architecture](#-architecture-globale) • [Démarrage Rapide](#-démarrage-rapide) • [Variables d'Environnement](#-variables-denvironnement) • [Documentation Sous-Projets](#-documentation-détaillée)
@@ -27,11 +29,12 @@
 
 ## 📌 À propos du projet
 
-Le **Forum Entreprises EMSI** est un carrefour annuel d'insertion professionnelle reliant des milliers d'élèves ingénieurs aux plus grandes entreprises technologiques nationales et internationales (Capgemini, etc.).
+Le **Forum Entreprises EMSI** est un carrefour annuel d'insertion professionnelle reliant des milliers d'élèves ingénieurs aux entreprises technologiques nationales et internationales.
 
-Cette solution a été pensée pour moderniser, fluidifier et digitaliser l'expérience de l'événement à travers deux briques interconnectées :
-1. **Un Backend robuste (FastAPI & PostgreSQL)** garantissant une gestion sécurisée des profils, l'authentification institutionnelle Microsoft Entra ID (@emsi-edu.ma), la génération de tokens QR uniques et l'envoi de notifications push via Expo.
-2. **Une Application Mobile fluide (React Native & Expo)** offrant aux étudiants leur badge QR dématérialisé, un plan 2D/3D interactif des stands, le dépôt direct de CV, et aux recruteurs/administrateurs un scanner de badges haute vélocité avec métriques en temps réel.
+Cette solution repose sur **trois briques interconnectées** orchestrées via Docker Compose :
+1. **Backend Principal (`emsi-forum-backend`, FastAPI & PostgreSQL 16)** : gestion des profils, authentification institutionnelle (`@emsi-edu.ma` + Microsoft Entra ID), jetons QR uniques (`EMSI-2026-<uuid>`), CVthèque PDF, catalogue des stands géolocalisés et notifications push Expo.
+2. **Service RAG Multimodal (`emsi-forum-rag/backend_rag`, FastAPI, Qdrant, Ollama & CLIP)** : assistant conversationnel multimodal en streaming permettant d'interroger les brochures de l'EMSI par texte ou par image (embeddings texte `bge-m3`, génération `qwen3.5:4b`, recherche visuelle `clip-ViT-B-32`).
+3. **Application Mobile (`emsi-forum-mobile`, React Native & Expo SDK 58)** : badge QR dématérialisé, plan 2D interactif et scène 3D Three.js synchronisée avec les stands, dépôt de CV, chat RAG multimodal (`RagChatScreen`), et espace recruteur/admin avec scanner de badges et KPIs en temps réel.
 
 ---
 
@@ -40,22 +43,17 @@ Cette solution a été pensée pour moderniser, fluidifier et digitaliser l'exp�
 ### 👨‍🎓 Pour les Élèves Ingénieurs
 - **Authentification Sécurisée** : Connexion classique ou SSO Microsoft Entra ID réservée aux adresses institutionnelles `@emsi-edu.ma`.
 - **Badge Numérique Unique** : Badge QR Code dynamique avec mode luminosité maximale pour un scan fluide aux stands.
-- **Cartographie Interactive** :
-  - **Plan 2D** : Navigation interactive des stands avec zoom, panoramique, rotation à 90° et consultation des fiches entreprises.
-  - **Immersion 3D** : Visite virtuelle et visualisation moderne de l'espace forum via WebGL / Spline.
-- **Catalogue d'Entreprises** : Fiches détaillées, catégories de sponsoring (*Diamond, Gold, Silver*), profils recherchés et coordonnées.
-- **CVthèque & Profil Ingénieur** : Dépôt et mise à jour de CV PDF, liens GitHub/LinkedIn, sélection de compétences clés (*Next.js, FastAPI, Spring Boot, AWS...*).
-- **Interactions & Enquêtes** : Dépôt de candidature aux stands et évaluation de satisfaction du forum avec notation sur 5 étoiles.
+- **Cartographie Interactive 2D & 3D** :
+  - **Plan 2D (`Map2DScreen`)** : Navigation interactive des stands (`assets/map.jpeg`) avec zoom, panoramique, rotation à 90° et marqueurs synchronisés sur `map_pos_x` / `map_pos_y`.
+  - **Vue 3D (`Map3DScreen`)** : Scène 3D interactive générée dynamiquement avec **Three.js** (`WebView` sur mobile / `iframe` sur Web) à partir des positions des stands en base.
+- **Assistant IA RAG Multimodal (`RagChatScreen`)** : Questions en langage naturel et recherche par photo sur les brochures officielles de l'EMSI avec réponses en streaming et images associées.
+- **Catalogue d'Entreprises & CVthèque** : Fiches détaillées (*Diamond, Gold, Silver*), dépôt/mise à jour de CV PDF, liens GitHub/LinkedIn, compétences clés, suivi des visites et enquête de satisfaction sur 5 étoiles.
 
 ### 💼 Pour les Recruteurs & Administrateurs
 - **Scanner Haute Vélocité** : Scan direct par caméra des badges QR étudiants avec prévention des doublons, recherche manuelle par e-mail et consultation instantanée du CV.
 - **Historique des Rencontres** : Suivi horodaté des étudiants rencontrés avec prise de notes contextuelles.
 - **Diffusion d'Annonces Push** : Envoi de notifications push instantanées à tous les participants équipés de l'application mobile.
-- **Tableau de Bord & KPIs** :
-  - Nombre total d'étudiants inscrits et présents.
-  - Volume de CVs déposés.
-  - Indice de satisfaction moyen.
-  - Classement en temps réel des stands et entreprises les plus visités.
+- **Tableau de Bord & KPIs** : Nombre total d'étudiants inscrits/présents, volume de CVs déposés, indice de satisfaction moyen et classement en temps réel des stands les plus visités.
 
 ---
 
@@ -63,41 +61,53 @@ Cette solution a été pensée pour moderniser, fluidifier et digitaliser l'exp�
 
 ```mermaid
 flowchart TB
-  subgraph MobileApp ["📱 Client Mobile (React Native / Expo SDK 57)"]
-    UI_Student["Espace Étudiant\n(Badge QR, Plans 2D/3D, CV)"]
+  subgraph MobileApp ["📱 Client Mobile (React Native / Expo SDK 58)"]
+    UI_Student["Espace Étudiant\n(Badge QR, Plans 2D/3D Three.js, CV)"]
+    UI_RAG["Assistant RAG Multimodal\n(RagChatScreen - Texte & Image)"]
     UI_Admin["Espace Admin & Recruteur\n(Scanner Caméra, KPIs, Annonces)"]
-    Store["Zustand Store + Axios Interceptors"]
+    Store["Zustand Store + Axios / XHR Streaming"]
   end
 
-  subgraph BackendAPI ["⚙️ Serveur API (FastAPI / Python 3.13)"]
+  subgraph BackendAPI ["⚙️ Backend Principal (FastAPI :8000)"]
     AuthRouter["Module Auth\n(Argon2, JWT, SSO Microsoft Entra)"]
     BadgeRouter["Module Badge & Scans\n(QR Verification, Audit Log)"]
-    EntrepriseRouter["Module Entreprises & Interactions\n(Catalog, Uploads, CV Drop)"]
+    EntrepriseRouter["Module Entreprises & Interactions\n(Stands 2D/3D, Logos, CV Drop)"]
     AdminRouter["Module Dashboard & KPIs\n(Statistiques, Enquêtes)"]
     PushService["Service Push Notifications\n(Exponent Server SDK)"]
   end
 
-  subgraph StorageServices ["💾 Données & Médias"]
-    DB[(PostgreSQL Database)]
-    StaticFiles["Stockage Fichiers\n(/uploads/cvs, /uploads/logos)"]
+  subgraph RagAPI ["🤖 Service RAG Multimodal (FastAPI :8001)"]
+    RagRouter["Endpoint /ask (Streaming) & /images\n(Vérification JWT, Anti Prompt-Injection)"]
+    Ingestion["Ingestion Multimodale\n(PDF -> Chunks + Images)"]
   end
 
-  subgraph CloudServices ["☁️ Services Externes"]
+  subgraph StorageServices ["💾 Données & Stockage"]
+    DB[(PostgreSQL 16)]
+    Qdrant[(Qdrant Vector DB :6333)]
+    StaticFiles["Fichiers Médias\n(uploads/cvs, uploads/logos, data/extracted_images)"]
+  end
+
+  subgraph ExternalAI ["☁️ Services Externes & IA Locale"]
+    Ollama["Ollama Host (:11434)\n(bge-m3 + qwen3.5:4b)"]
+    CLIP["CLIP Local\n(clip-ViT-B-32)"]
     MSGraph["Microsoft Graph API / Azure AD"]
     ExpoPushGateway["Expo Push Notification Gateway"]
-    SplineCloud["Spline 3D Cloud Runtime"]
   end
 
   UI_Student -->|REST API + JWT| BackendAPI
   UI_Admin -->|REST API + JWT| BackendAPI
-  UI_Student -->|Scène 3D Interactive| SplineCloud
+  UI_RAG -->|HTTP Streaming + JWT| RagAPI
 
-  BackendAPI -->|OAuth 2.0 / Code Exchange| MSGraph
-  BackendAPI -->|Tâches de fond - BackgroundTasks| ExpoPushGateway
+  BackendAPI -->|OAuth 2.0| MSGraph
+  BackendAPI -->|BackgroundTasks| ExpoPushGateway
   ExpoPushGateway -.->|Push Notifications| MobileApp
-
   BackendAPI --> DB
   BackendAPI --> StaticFiles
+
+  RagAPI --> Qdrant
+  RagAPI --> Ollama
+  RagAPI --> CLIP
+  RagAPI --> StaticFiles
 ```
 
 ---
@@ -106,131 +116,195 @@ flowchart TB
 
 ```text
 emsi-forum/
-├── README.md                      # Documentation principale du projet (Monorepo)
-├── emsi-forum-backend/            # Backend REST API
-│   ├── pyproject.toml             # Dépendances Python (uv / pip)
-│   ├── .env                       # Configuration environnement serveur
-│   ├── README.md                  # Documentation détaillée du backend
-│   ├── uploads/                   # Fichiers médias persistés (CVs, logos)
+├── README.md                          # Documentation principale du monorepo
+├── docker-compose.yml                 # Orchestration PostgreSQL, Backend, Qdrant & RAG
+├── .env.example                       # Variables requises pour Docker Compose
+├── .gitignore                         # Règles Git globales
+├── JIRA_CONFLUENCE_GUIDE.md           # Guide tickets Jira, conventions Git & Confluence
+├── TODO.md                            # Répartition équipe (fonctionnel & DevOps)
+├── emsi-forum-backend/                # Backend REST API (FastAPI :8000)
+│   ├── Dockerfile                     # Image Docker Python 3.13 + uv
+│   ├── .dockerignore                  # Exclusions build Docker backend
+│   ├── .env.example                   # Template variables backend
+│   ├── pyproject.toml                 # Dépendances Python (uv)
+│   ├── README.md                      # Documentation détaillée du backend
+│   ├── uploads/                       # Fichiers médias persistés (CVs, logos)
 │   └── src/
-│       ├── main.py                # Point d'entrée FastAPI & middlewares
-│       ├── api/                   # Routeurs REST (auth, badge, profile, etc.)
-│       ├── core/                  # Configuration, base de données & sécurité
-│       ├── models/                # Modèles SQLAlchemy (User, Enterprise, Scan, etc.)
-│       └── schemas/               # Schémas Pydantic (validation & sérialisation)
-└── emsi-forum-mobile/             # Application Mobile Universelle
-    ├── package.json               # Dépendances React Native & scripts Expo
-    ├── app.json                   # Configuration Expo & permissions
-    ├── .env                       # Variables d'environnement de l'app mobile
-    ├── README.md                  # Documentation détaillée du client mobile
-    ├── App.jsx                    # Point d'entrée de l'application & chargement polices
+│       ├── main.py                    # Point d'entrée FastAPI & CORS
+│       ├── seed.py                    # Initialisation admin + coordonnées des stands
+│       ├── api/                       # Routeurs REST (auth, badge, profile, admin, etc.)
+│       ├── core/                      # Config Pydantic, DB PostgreSQL, sécurité, init_db
+│       ├── models/                    # Modèles SQLAlchemy
+│       └── schemas/                   # Schémas Pydantic
+├── emsi-forum-rag/
+│   └── backend_rag/                   # Service RAG Multimodal (FastAPI :8001)
+│       ├── Dockerfile                 # Image Docker Python 3.13 + CLIP préchargé
+│       ├── .dockerignore              # Exclusions build Docker RAG
+│       ├── .env.example               # Template variables RAG
+│       ├── pyproject.toml             # Dépendances IA / Qdrant / LangChain
+│       ├── README.md                  # Documentation du service RAG
+│       ├── data/                      # Brochures PDF & images extraites
+│       └── src/
+│           ├── main.py                # API RAG streaming (/ask) & images statiques
+│           ├── ingestion.py           # Indexation multimodale PDF -> Qdrant
+│           └── test_suite.py          # Suite d'évaluation RAG
+└── emsi-forum-mobile/                 # Application Mobile (React Native / Expo SDK 58)
+    ├── App.jsx                        # Point d'entrée & chargement des polices
+    ├── app.json                       # Configuration Expo & permissions
+    ├── package.json                   # Dépendances React Native & scripts Expo
+    ├── .env.example                   # Template variables client mobile
+    ├── README.md                      # Documentation détaillée du client mobile
     └── src/
-        ├── context/               # Contexte de thème (Mode Clair / Sombre EMSI)
-        ├── navigation/            # React Navigation (Tabs, Stacks, Role Guard)
-        ├── screens/               # Écrans (Auth, Forum, Plans 2D/3D, Profil, Admin)
-        ├── services/              # Client API Axios avec intercepteur JWT
-        └── store/                 # Gestion d'état global avec Zustand
+        ├── context/                   # Contexte de thème (Mode Clair / Sombre EMSI)
+        ├── navigation/                # React Navigation (Tabs, Stacks, Role Guard)
+        ├── screens/                   # Écrans (Auth, Forum, RagChat, Plans 2D/3D, Profil, Admin)
+        ├── services/                  # Clients API (api.ts & ragApi.ts)
+        └── store/                     # État global Zustand (authStore.ts)
 ```
 
 ---
 
 ## 🚀 Démarrage Rapide
 
-### Prérequis
-- [Python 3.13+](https://www.python.org/) et gestionnaire [uv](https://docs.astral.sh/uv/) (ou `pip` / `venv`)
-- [Node.js 18+](https://nodejs.org/) et `npm`
-- [PostgreSQL](https://www.postgresql.org/) installé et en cours d'exécution
-- Smartphone avec l'application [Expo Go](https://expo.dev/go) (ou émulateur Android / simulateur iOS)
+### Option A — Avec Docker Compose (Recommandé pour Backend, PostgreSQL, Qdrant & RAG)
 
----
-
-### 1. Démarrer le Backend
+#### Prérequis
+- [Docker & Docker Compose](https://www.docker.com/)
+- Pour le service RAG (`--profile rag`) : [Ollama](https://ollama.com/) installé sur la machine hôte avec les modèles `bge-m3` et `qwen3.5:4b` (`ollama pull bge-m3 && ollama pull qwen3.5:4b`)
 
 ```bash
-# Se placer dans le répertoire backend
-cd emsi-forum-backend
+# 1. Créer le fichier .env à la racine et définir POSTGRES_PASSWORD et SECRET_KEY
+cp .env.example .env
 
-# Créer et activer l'environnement virtuel avec uv (recommandé)
-uv venv
-# Sur Windows :
-.venv\Scripts\activate
-# Sur macOS/Linux :
-# source .venv/bin/activate
+# 2. Lancer PostgreSQL + Backend API (port 8000, seed automatique des stands inclus)
+docker compose up --build
 
-# Installer les dépendances
-uv pip install -r pyproject.toml
-# Ou avec pip standard : pip install -e .
-
-# Configurer le fichier .env (voir section Variables d'Environnement)
-
-# Lancer le serveur de développement
-uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+# OU lancer également Qdrant (port 6333) et l'API RAG Multimodal (port 8001)
+docker compose --profile rag up --build
 ```
 
-> **API Interactive** accessible sur : [http://localhost:8000/docs](http://localhost:8000/docs)  
-> **Route racine** : [http://localhost:8000/](http://localhost:8000/)
+> **Note RAG** : Si la collection Qdrant `emsi_multimodal_rag` est vide au premier démarrage, lancez l'ingestion une fois dans le conteneur ou en local :
+> `docker compose --profile rag exec rag python -m src.ingestion`
 
 ---
 
-### 2. Démarrer l'Application Mobile
+### Option B — Lancement Local Manuel
+
+#### Prérequis
+- [Python 3.13+](https://www.python.org/) et [uv](https://docs.astral.sh/uv/)
+- [Node.js 18+](https://nodejs.org/) et `npm`
+- [PostgreSQL 16](https://www.postgresql.org/) en cours d'exécution
+- [Qdrant](https://qdrant.tech/) + [Ollama](https://ollama.com/) (`bge-m3` et `qwen3.5:4b`) pour le service RAG
+- Smartphone avec [Expo Go](https://expo.dev/go) (ou émulateur Android / simulateur iOS)
+
+#### 1. Backend Principal (`emsi-forum-backend`)
 
 ```bash
-# Ouvrir un second terminal et naviguer dans le dossier mobile
+cd emsi-forum-backend
+cp .env.example .env   # Configurer DATABASE_URL et SECRET_KEY
+
+uv sync
+# Activer l'environnement : .venv\Scripts\activate (Windows) ou source .venv/bin/activate (Linux/macOS)
+
+# Initialiser l'admin par défaut et les coordonnées des stands
+uv run python -m src.seed
+
+# Lancer le serveur de développement
+uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+> **Swagger UI** : [http://localhost:8000/docs](http://localhost:8000/docs)
+
+#### 2. Service RAG Multimodal (`emsi-forum-rag/backend_rag`)
+
+```bash
+cd emsi-forum-rag/backend_rag
+cp .env.example .env
+
+uv sync
+# Indexer les brochures PDF dans Qdrant (prérequis : Qdrant + Ollama actifs)
+uv run python -m src.ingestion
+
+# Lancer l'API RAG
+uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8001
+```
+
+#### 3. Application Mobile (`emsi-forum-mobile`)
+
+```bash
 cd emsi-forum-mobile
+cp .env.example .env   # Renseigner l'IP locale du PC (pas localhost pour un téléphone physique)
 
-# Installer les dépendances Node.js
 npm install
-
-# Configurer l'adresse IP locale du backend dans le fichier .env
-# Exemple : EXPO_PUBLIC_API_URL=http://<VOTRE_IP_LOCALE>:8000
-
-# Lancer le serveur Expo
 npx expo start
 ```
 
-Puis :
-- Flashez le QR Code affiché dans votre terminal avec votre téléphone via l'application **Expo Go**.
-- Ou appuyez sur `a` pour ouvrir dans un émulateur Android, `i` pour iOS, ou `w` pour tester dans le navigateur web.
+Puis flashez le QR Code avec **Expo Go**, ou appuyez sur `a` (Android), `i` (iOS) ou `w` (Web).
 
 ---
 
 ## 🔑 Variables d'Environnement
 
-### Backend (`emsi-forum-backend/.env`)
+### Racine (`.env` pour `docker-compose.yml`)
 
 | Variable | Description | Exemple |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | Chaîne de connexion PostgreSQL | `postgresql://postgres:motdepasse@localhost:5432/emsi_forum` |
-| `SECRET_KEY` | Clé secrète pour signature JWT | `votre_cle_secrete_ultra_securisee` |
+| `POSTGRES_PASSWORD` | Mot de passe de la base PostgreSQL Docker | `change_me` |
+| `SECRET_KEY` | Clé secrète JWT partagée entre `backend` et `rag` | `change_me_longue_valeur_aleatoire` |
+
+### Backend Principal (`emsi-forum-backend/.env`)
+
+| Variable | Description | Exemple |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Chaîne de connexion PostgreSQL | `postgresql://postgres:mot_de_passe@localhost:5432/emsi_forum` |
+| `SECRET_KEY` | Clé secrète pour signature JWT | `remplacer_par_une_cle_secrete_aleatoire` |
 | `ALGORITHM` | Algorithme de chiffrement JWT | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Durée de validité du token JWT | `1440` (24 heures) |
+
+### Service RAG (`emsi-forum-rag/backend_rag/.env`)
+
+| Variable | Description | Exemple |
+| :--- | :--- | :--- |
+| `OLLAMA_BASE_URL` | URL du serveur Ollama | `http://localhost:11434` |
+| `EMBEDDING_MODEL` | Modèle d'embedding texte Ollama | `bge-m3` |
+| `LLM_MODEL` | Modèle de génération Ollama | `qwen3.5:4b` |
+| `CLIP_IMAGE_MODEL` | Modèle CLIP pour embeddings visuels | `clip-ViT-B-32` |
+| `QDRANT_HOST` | Hôte Qdrant | `localhost` |
+| `QDRANT_PORT` | Port REST Qdrant | `6333` |
+| `QDRANT_COLLECTION_NAME` | Nom de la collection vectorielle | `emsi_multimodal_rag` |
+| `RAG_K_NEIGHBORS` | Nombre de voisins récupérés | `8` |
+| `TEXT_SCORE_MIN` | Seuil minimal de score texte | `0.20` |
+| `CLIP_IMG2IMG_MIN` | Seuil minimal de similarité visuelle | `0.52` |
+| `SECRET_KEY` | Clé JWT (optionnel en dev local, requis avec auth prod) | `remplacer_par_la_meme_cle_que_le_backend` |
+| `ALGORITHM` | Algorithme JWT | `HS256` |
 
 ### Mobile (`emsi-forum-mobile/.env`)
 
 | Variable | Description | Exemple |
 | :--- | :--- | :--- |
-| `EXPO_PUBLIC_API_URL` | URL de l'API FastAPI (utilisez l'IP de votre machine en Wi-Fi) | `http://192.168.1.50:8000` |
-| `EXPO_PUBLIC_SPLINE_SCENE_URL` | Lien vers la scène 3D Spline hébergée | `https://my.spline.design/spline3dstarterfile-.../` |
+| `EXPO_PUBLIC_API_URL` | URL du backend principal (IP locale en Wi-Fi) | `http://192.168.1.50:8000` |
+| `EXPO_PUBLIC_RAG_API_URL` | URL du service RAG Multimodal | `http://192.168.1.50:8001` |
 
 ---
 
 ## 📚 Documentation Détaillée
 
-Pour des guides d'installation avancés, les détails des endpoints de l'API et les architectures internes :
-- 🔗 **[Documentation Backend](file:///c:/Users/achra/Desktop/emsi-forum/emsi-forum-backend/README.md)** : Schémas de base de données, intégration Microsoft Graph API, commandes Alembic, gestion des uploads de CV.
-- 🔗 **[Documentation Mobile](file:///c:/Users/achra/Desktop/emsi-forum/emsi-forum-mobile/README.md)** : Navigation basée sur les rôles, intégration caméra QR, gestionnaire de thèmes clair/sombre, intégration Spline 3D.
+- 🔗 **[Documentation Backend](./emsi-forum-backend/README.md)** : Schémas PostgreSQL, endpoints REST, SSO Microsoft Entra ID, gestion des uploads CV.
+- 🔗 **[Documentation Mobile](./emsi-forum-mobile/README.md)** : Navigation par rôles, scanner QR, thèmes clair/sombre, plans 2D/3D.
+- 🔗 **[Documentation RAG](./emsi-forum-rag/backend_rag/README.md)** : Architecture du service RAG.
+- 🔗 **[Guide Jira & Confluence](./JIRA_CONFLUENCE_GUIDE.md)** : Tickets Agile, Smart Commits, conventions de branches et Pull Requests.
 
 ---
 
-## 👥 Auteur & Remerciements
+## 👥 Auteur & Équipe
 
-Développé pour l'**École Marocaine des Sciences de l'Ingénieur (EMSI)**.
+Développé pour l'**École Marocaine des Sciences de l'Ingénieur (EMSI)** — **Forum Entreprises EMSI 2026**.
 
-- **Auteur** : [achraal](https://github.com/achraal) (`achrafbenagri28@gmail.com`)
-- **Événement** : Forum Entreprises EMSI 2026
+- **Auteur initial** : [achraal](https://github.com/achraal) (`achrafbenagri28@gmail.com`)
+- Répartition des périmètres dans [TODO.md](./TODO.md).
 
 ---
 
 ## 📄 Licence
 
-Ce projet est sous licence MIT — consultez le fichier [LICENSE](file:///c:/Users/achra/Desktop/emsi-forum/emsi-forum-mobile/LICENSE) pour plus d'informations.
+Ce projet est sous licence MIT — consultez le fichier [LICENSE](./emsi-forum-mobile/LICENSE) pour plus d'informations.

@@ -22,6 +22,7 @@ qdrant_storage/
 
 # Security & environment variables
 .env
+.env.*
 *.env
 !.env.example
 *.log
