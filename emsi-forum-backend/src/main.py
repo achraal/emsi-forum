@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.database import engine, Base
-from src.api import auth, profile, entreprise, interactions, survey, admin, announcements, badge
+from src.api import auth, profile, entreprise, interactions, survey, admin, announcements, badge, offers
 from fastapi.staticfiles import StaticFiles
 
 # Création des tables dans PostgreSQL (pratique pour commencer avant Alembic)
@@ -26,6 +26,7 @@ app.include_router(survey.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(announcements.router, prefix="/api")
 app.include_router(badge.router, prefix="/api")
+app.include_router(offers.router, prefix="/api")
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 

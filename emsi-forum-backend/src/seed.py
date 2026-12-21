@@ -5,6 +5,26 @@ from src.main import app  # noqa: F401  (charge les modèles et crée les tables
 from src.core.database import SessionLocal, engine
 from src.core.init_db import init_db
 from src.models.enterprise import Enterprise
+from src.models.offer import Offer
+
+# (entreprise, titre, type, lieu, durée, compétences, description)
+SAMPLE_OFFERS = [
+    ("Capgemini Maroc", "PFE - Développeur Full Stack Java/Angular", "pfe", "Casablanca", "6 mois",
+     "Java, Spring Boot, Angular, Docker",
+     "Conception et développement d'une plateforme web de gestion de projets au sein d'une équipe agile."),
+    ("CGI", "PFE - Ingénieur DevOps / Cloud", "pfe", "Rabat", "6 mois",
+     "Docker, Kubernetes, GitHub Actions, Terraform",
+     "Mise en place de pipelines CI/CD et industrialisation du déploiement d'applications sur le cloud."),
+    ("Attijariwafa bank", "Stage - Data Analyst", "stage", "Casablanca", "2 mois",
+     "Python, SQL, Power BI",
+     "Analyse de données clients et création de tableaux de bord décisionnels pour la direction digitale."),
+    ("Inetum", "PFE - Data Scientist / IA Générative", "pfe", "Casablanca", "6 mois",
+     "Python, LLM, RAG, FastAPI",
+     "Développement d'un assistant conversationnel basé sur un pipeline RAG pour la documentation interne."),
+    ("Orange Business Services", "Stage - Administrateur Réseaux & Sécurité", "stage", "Casablanca", "3 mois",
+     "Réseaux, Linux, Cybersécurité",
+     "Participation à la supervision et à la sécurisation de l'infrastructure réseau d'entreprise."),
+]
 
 # nom:x:y  (pixels sur assets/map.jpeg, image de 876x744)
 STANDS = """CFG Bank:340:22,Viseo:453:22,AHK:665:22,DEKRA:718:22,Aberdeen:810:22,Siemens:258:73,
@@ -35,6 +55,16 @@ def main():
             ent.map_pos_x = round(int(x) / 876 * 100, 2)
             ent.map_pos_y = round(int(y) / 744 * 100, 2)
         db.commit()
+
+        # Offres de démonstration (uniquement si la table est vide)
+        if not db.query(Offer).first():
+            for ent_name, title, kind, location, duration, skills, desc in SAMPLE_OFFERS:
+                ent = db.query(Enterprise).filter(Enterprise.name == ent_name).first()
+                if ent:
+                    db.add(Offer(title=title, offer_type=kind, location=location, duration=duration,
+                                 skills=skills, description=desc, enterprise_id=ent.id))
+            db.commit()
+            print("Offres de démonstration ajoutées.")
     print("Stands à jour.")
 
 
