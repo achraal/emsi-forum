@@ -17,6 +17,7 @@ export interface Enterprise {
 export type MainTabParamList = {
     Accueil: undefined;
     Entreprises: undefined;
+    Offres: undefined;
     Plan: undefined;
     Profil: undefined;
     Dashboard: undefined;
@@ -41,6 +42,8 @@ export type RootStackParamList = {
     Login: undefined;
     Signup: undefined;
     RagChat: undefined;
+    MyApplications: undefined;
+    OfferApplications: { offerId: number; offerTitle: string };
 };
 
 // 4. Helpers de typage pour les props des écrans

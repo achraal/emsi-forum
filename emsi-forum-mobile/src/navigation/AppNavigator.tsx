@@ -20,12 +20,15 @@ import ProfileScreen from '../screens/profile/ProfileScreen';
 import SettingsScreen from '../screens/forum/SettingsScreen';
 import AdminDashboardScreen from '../screens/admin/AdminDashboardScreen';
 import RagChatScreen from '../screens/forum/RagChatScreen';
+import OffersScreen from '../screens/forum/OffersScreen';
 
 // Écrans Protégés (Stack secondaire hors-barre)
 import AnnouncementsScreen from '../screens/forum/AnnouncementsScreen';
 import SatisfactionScreen from '../screens/forum/SatisfactionScreen';
 import EnterpriseDetailScreen from '../screens/forum/EnterpriseDetailScreen';
 import ScanBadgeScreen from '../screens/admin/ScanBadgeScreen';
+import MyApplicationsScreen from '../screens/forum/MyApplicationsScreen';
+import OfferApplicationsScreen from '../screens/forum/OfferApplicationsScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -67,6 +70,8 @@ function MainTabs() {
                         iconName = focused ? 'home' : 'home-outline';
                     } else if (route.name === 'Entreprises') {
                         iconName = focused ? 'business' : 'business-outline';
+                    } else if (route.name === 'Offres') {
+                        iconName = focused ? 'briefcase' : 'briefcase-outline';
                     } else if (route.name === 'Plan') {
                         iconName = focused ? 'map' : 'map-outline';
                     } else if (route.name === 'Profil') {
@@ -104,6 +109,11 @@ function MainTabs() {
                 name="Entreprises"
                 component={EnterpriseListScreen}
                 options={{ tabBarLabel: 'Entreprises' }}
+            />
+            <Tab.Screen
+                name="Offres"
+                component={OffersScreen}
+                options={{ tabBarLabel: 'Offres' }}
             />
             <Tab.Screen
                 name="Profil"
@@ -164,6 +174,8 @@ export default function AppNavigator() {
                     <Stack.Screen name="EnterpriseDetail" component={EnterpriseDetailScreen} />
                     <Stack.Screen name="ScanBadge" component={ScanBadgeScreen} />
                     <Stack.Screen name="RagChat" component={RagChatScreen} />
+                    <Stack.Screen name="MyApplications" component={MyApplicationsScreen} />
+                    <Stack.Screen name="OfferApplications" component={OfferApplicationsScreen} />
                 </>
             ) : (
                 // --- ZONE PUBLIQUE ---

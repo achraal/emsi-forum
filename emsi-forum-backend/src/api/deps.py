@@ -34,3 +34,11 @@ def get_current_admin(current_user: User = Depends(get_current_user)):
             detail="Accès refusé. Privilèges administrateur requis."
         )
     return current_user
+
+def get_current_recruiter_or_admin(current_user: User = Depends(get_current_user)):
+    if current_user.role not in ("admin", "recruiter"):
+        raise HTTPException(
+            status_code=403,
+            detail="Accès refusé. Privilèges recruteur ou administrateur requis."
+        )
+    return current_user

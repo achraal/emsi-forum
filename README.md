@@ -47,10 +47,12 @@ Cette solution repose sur **trois briques interconnectées** orchestrées via Do
   - **Plan 2D (`Map2DScreen`)** : Navigation interactive des stands (`assets/map.jpeg`) avec zoom, panoramique, rotation à 90° et marqueurs synchronisés sur `map_pos_x` / `map_pos_y`.
   - **Vue 3D (`Map3DScreen`)** : Scène 3D interactive générée dynamiquement avec **Three.js** (`WebView` sur mobile / `iframe` sur Web) à partir des positions des stands en base.
 - **Assistant IA RAG Multimodal (`RagChatScreen`)** : Questions en langage naturel et recherche par photo sur les brochures officielles de l'EMSI avec réponses en streaming et images associées.
+- **Offres Stages/PFE & Candidature Express (`OffersScreen`)** : Consultation des offres (PFE, Stage, Emploi) avec recherche et filtres, candidature en 1 clic avec le CV déjà déposé (état « Déjà postulé ») et suivi du statut dans `MyApplicationsScreen` (*En attente, Consultée, Acceptée, Refusée*).
 - **Catalogue d'Entreprises & CVthèque** : Fiches détaillées (*Diamond, Gold, Silver*), dépôt/mise à jour de CV PDF, liens GitHub/LinkedIn, compétences clés, suivi des visites et enquête de satisfaction sur 5 étoiles.
 
 ### 💼 Pour les Recruteurs & Administrateurs
 - **Scanner Haute Vélocité** : Scan direct par caméra des badges QR étudiants avec prévention des doublons, recherche manuelle par e-mail et consultation instantanée du CV.
+- **Gestion des Offres & Candidatures** : Publication/suppression d'offres liées aux entreprises, consultation des candidats (CV PDF, message) et mise à jour du statut de chaque candidature (`OfferApplicationsScreen`, API `/api/offers`).
 - **Historique des Rencontres** : Suivi horodaté des étudiants rencontrés avec prise de notes contextuelles.
 - **Diffusion d'Annonces Push** : Envoi de notifications push instantanées à tous les participants équipés de l'application mobile.
 - **Tableau de Bord & KPIs** : Nombre total d'étudiants inscrits/présents, volume de CVs déposés, indice de satisfaction moyen et classement en temps réel des stands les plus visités.
@@ -176,7 +178,7 @@ emsi-forum/
 # 1. Créer le fichier .env à la racine et définir POSTGRES_PASSWORD et SECRET_KEY
 cp .env.example .env
 
-# 2. Lancer PostgreSQL + Backend API (port 8000, seed automatique des stands inclus)
+# 2. Lancer PostgreSQL + Backend API (port 8000, seed automatique des stands et des offres de démo inclus)
 docker compose up --build
 
 # OU lancer également Qdrant (port 6333) et l'API RAG Multimodal (port 8001)
@@ -214,6 +216,18 @@ uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 > **Swagger UI** : [http://localhost:8000/docs](http://localhost:8000/docs)
+
+**Endpoints Offres Stages/PFE (`src/api/offers.py`)** :
+
+| Méthode | Route | Accès |
+| :--- | :--- | :--- |
+| `GET` | `/api/offers/?offer_type=&enterprise_id=&q=&skills=` | Authentifié |
+| `GET` | `/api/offers/{id}` | Authentifié |
+| `POST` / `PUT` / `DELETE` | `/api/offers/` · `/api/offers/{id}` | Admin / Recruteur |
+| `POST` / `DELETE` | `/api/offers/{id}/apply` (CV obligatoire, 1 candidature par offre) | Étudiant |
+| `GET` | `/api/offers/my-applications` | Étudiant |
+| `GET` | `/api/offers/{id}/applications` | Admin / Recruteur |
+| `PATCH` | `/api/offers/applications/{id}` (`pending`, `reviewed`, `accepted`, `rejected`) | Admin / Recruteur |
 
 #### 2. Service RAG Multimodal (`emsi-forum-rag/backend_rag`)
 
