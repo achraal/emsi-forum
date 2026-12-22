@@ -68,7 +68,8 @@ export default function MyApplicationsScreen({ navigation }: Props) {
 
     useFocusEffect(
         useCallback(() => {
-            fetchApplications();
+            // fetchApplications gère ses erreurs (try/catch) : promesse volontairement non attendue
+            void fetchApplications();
         }, [])
     );
 

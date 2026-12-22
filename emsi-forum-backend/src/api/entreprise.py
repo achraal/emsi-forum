@@ -1,4 +1,5 @@
 import os
+import re
 import uuid
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, status
 from sqlalchemy.orm import Session
@@ -31,8 +32,9 @@ def create_enterprise(
     return db_enterprise
 
 # Route pour uploader le logo de l'entreprise (Admin uniquement)
+# Endpoint synchrone : FastAPI l'exécute dans un thread, l'écriture disque ne bloque pas la boucle async
 @router.post("/upload-logo", response_model=dict)
-async def upload_logo(
+def upload_logo(
         file: UploadFile = File(...),
         admin = Depends(get_current_admin)
 ):
@@ -42,12 +44,13 @@ async def upload_logo(
             detail="Seuls les formats d'image (PNG, JPG, JPEG, WEBP) sont acceptés."
         )
 
-    filename = f"logo_{uuid.uuid4().hex[:8]}_{file.filename}"
+    # Nom nettoyé : empêche toute écriture hors du dossier (path traversal, ex: "../../x.png")
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", os.path.basename(file.filename))
+    filename = f"logo_{uuid.uuid4().hex[:8]}_{safe_name}"
     file_path = os.path.join(LOGO_DIR, filename)
 
-    contents = await file.read()
     with open(file_path, "wb") as f:
-        f.write(contents)
+        f.write(file.file.read())
 
     return {"logo_url": f"/{LOGO_DIR}/{filename}"}
 

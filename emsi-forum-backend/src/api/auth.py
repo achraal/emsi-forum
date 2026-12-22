@@ -2,6 +2,7 @@ import uuid, httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from src.core.config import settings
 from src.core.database import get_db
 from src.core.security import get_password_hash, verify_password, create_access_token, pwd_context
 from src.models.user import User
@@ -55,10 +56,10 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     access_token = create_access_token(data={"sub": user.email})
     return {"access_token": access_token, "token_type": "bearer"}
 
-# Remplacez ces valeurs par vos vrais identifiants Azure AD (Microsoft Entra ID)
-MS_CLIENT_ID = "VOTRE_MICROSOFT_CLIENT_ID"
-MS_CLIENT_SECRET = "VOTRE_MICROSOFT_CLIENT_SECRET" # Optionnel si application publique, requis si application confidentielle
-MS_TENANT_ID = "common"  # ou votre Tenant ID spécifique EMSI
+# Identifiants Azure AD (Microsoft Entra ID) lus depuis l'environnement (.env)
+MS_CLIENT_ID = settings.MS_CLIENT_ID
+MS_CLIENT_SECRET = settings.MS_CLIENT_SECRET  # Requis uniquement si l'application Azure est confidentielle
+MS_TENANT_ID = settings.MS_TENANT_ID
 
 @router.post("/microsoft")
 async def microsoft_auth(payload: dict, db: Session = Depends(get_db)):
@@ -80,8 +81,9 @@ async def microsoft_auth(payload: dict, db: Session = Depends(get_db)):
         "code": code,
         "redirect_uri": redirect_uri,
         "grant_type": "authorization_code",
-        # "client_secret": MS_CLIENT_SECRET, # Décommentez si votre app Azure AD nécessite un secret
     }
+    if MS_CLIENT_SECRET:  # Application Azure AD confidentielle
+        token_data["client_secret"] = MS_CLIENT_SECRET
 
     async with httpx.AsyncClient() as client:
         try:

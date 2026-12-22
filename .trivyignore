@@ -1,0 +1,3 @@
+# CVE acceptées temporairement (une par ligne, avec justification et date de revue).
+# Exemple :
+# CVE-2024-00000  # faux positif : la fonction vulnérable n'est pas utilisée — revue le 2027-01-15
