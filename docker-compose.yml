@@ -31,14 +31,29 @@ services:
       interval: 5s
       retries: 10
 
+  # Tâche ponctuelle : donne le volume uploads à l'utilisateur non-root "app" de l'image backend
+  # (nécessaire pour les volumes créés avant le passage en non-root).
+  uploads-init:
+    build: ./emsi-forum-backend
+    image: emsi-forum-backend
+    user: root
+    command: ["chown", "-R", "app:app", "/app/uploads"]
+    volumes:
+      - uploads:/app/uploads
+
   backend:
     build: ./emsi-forum-backend
+    image: emsi-forum-backend
     ports: ["8000:8000"]
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/emsi_forum
       SECRET_KEY: ${SECRET_KEY:?à définir dans .env}
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: 1440
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081,http://localhost:19006}
+      MS_CLIENT_ID: ${MS_CLIENT_ID:-}
+      MS_CLIENT_SECRET: ${MS_CLIENT_SECRET:-}
+      MS_TENANT_ID: ${MS_TENANT_ID:-common}
     volumes:
       - uploads:/app/uploads
     healthcheck:
@@ -50,6 +65,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      uploads-init:
+        condition: service_completed_successfully
 
   qdrant:
     image: qdrant/qdrant:latest
@@ -78,7 +95,28 @@ services:
       - ./emsi-forum-rag/backend_rag/data:/app/data
     depends_on: [qdrant]
 
+  # Qualité de code (EMSI-14) : lancé seulement avec --profile quality -> http://localhost:9000
+  sonarqube:
+    image: sonarqube:community
+    profiles: ["quality"]
+    ports: ["9000:9000"]
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /api/system/status HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 20
+
 volumes:
   postgres_data:
   uploads:
   qdrant_storage:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
