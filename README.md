@@ -257,6 +257,57 @@ Puis flashez le QR Code avec **Expo Go**, ou appuyez sur `a` (Android), `i` (iOS
 
 ---
 
+## 🛡 Qualité & Sécurité (Tests, SonarQube, Trivy)
+
+### 1. Tests automatisés (`pytest`)
+```bash
+cd emsi-forum-backend
+uv sync
+uv run pytest        # 52 tests, couverture ~93 %, génère coverage.xml
+```
+Détail des fichiers de tests : [README du backend](emsi-forum-backend/README.md#-tests-automatisés).
+
+### 2. SonarQube (analyse statique + couverture)
+Configuration : [`sonar-project.properties`](sonar-project.properties) — 3 modules (Backend API, Backend RAG, Mobile App).
+
+```bash
+# a) Démarrer SonarQube (profil "quality", ~2 min au premier lancement) -> http://localhost:9000
+docker compose --profile quality up -d sonarqube
+
+# b) Première connexion : admin / admin, puis choisir un nouveau mot de passe.
+#    My Account > Security > Generate Token (type "Global Analysis Token") -> copier le jeton
+
+# c) Générer la couverture puis lancer l'analyse (depuis la racine du dépôt)
+cd emsi-forum-backend && uv run pytest && cd ..
+docker run --rm --add-host=host.docker.internal:host-gateway \
+  -e SONAR_HOST_URL=http://host.docker.internal:9000 -e SONAR_TOKEN=<VOTRE_JETON> \
+  -v "${PWD}:/usr/src" sonarsource/sonar-scanner-cli
+```
+Résultat : `EXECUTION SUCCESS`, puis tableau de bord sur http://localhost:9000/dashboard?id=emsi-forum (Quality Gate, bugs, vulnérabilités, couverture, duplications).
+
+> Sous PowerShell, remplacer les `\` de fin de ligne par des backticks `` ` `` (ou tout mettre sur une ligne).
+
+### 3. Trivy (vulnérabilités, secrets, mauvaises configurations)
+Configuration : [`trivy.yaml`](trivy.yaml) (bloquant sur `HIGH`/`CRITICAL` corrigeables) et [`.trivyignore`](.trivyignore) pour les exceptions justifiées.
+
+```bash
+# a) Dépendances + secrets + Dockerfiles/compose du dépôt
+docker run --rm -v "${PWD}:/src" -v trivy-cache:/root/.cache -w /src \
+  aquasec/trivy:latest fs --config trivy.yaml .
+
+# b) Image Docker du backend (après docker compose build backend)
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "${PWD}:/src" -v trivy-cache:/root/.cache -w /src \
+  aquasec/trivy:latest image --config trivy.yaml emsi-forum-backend
+```
+Code de sortie `0` = aucune vulnérabilité HIGH/CRITICAL corrigeable ; `1` = vulnérabilités à traiter (tableau affiché).
+Pour cibler un seul composant : remplacer `.` par `emsi-forum-backend`, `emsi-forum-mobile` ou `emsi-forum-rag`.
+
+**État au dernier scan** : `emsi-forum-backend` (dépendances + image) et `emsi-forum-mobile` → **0 vulnérabilité HIGH/CRITICAL**. `emsi-forum-rag` → vulnérabilités restantes à corriger par l'équipe RAG (montées de version `pillow`, `pypdf`, `gitpython`, `aiohttp`, `starlette`… dans `uv.lock` / `requirements.txt`, et `USER` non-root dans son `Dockerfile`) : le scan de la racine `.` échouera donc tant que ce n'est pas fait.
+
+> Le premier scan télécharge la base de vulnérabilités (~150 Mo, mise en cache dans le volume `trivy-cache`). Sous Windows, le montage du dossier est lent à cause de `node_modules` : d'où `--timeout 20m`.
+
+---
+
 ## 🔑 Variables d'Environnement
 
 ### Racine (`.env` pour `docker-compose.yml`)
@@ -265,6 +316,8 @@ Puis flashez le QR Code avec **Expo Go**, ou appuyez sur `a` (Android), `i` (iOS
 | :--- | :--- | :--- |
 | `POSTGRES_PASSWORD` | Mot de passe de la base PostgreSQL Docker | `change_me` |
 | `SECRET_KEY` | Clé secrète JWT partagée entre `backend` et `rag` | `change_me_longue_valeur_aleatoire` |
+| `CORS_ORIGINS` *(optionnel)* | Origines web autorisées par le backend, séparées par des virgules | `http://localhost:8081,http://localhost:19006` |
+| `MS_CLIENT_ID` / `MS_CLIENT_SECRET` / `MS_TENANT_ID` *(optionnels)* | Identifiants Microsoft Entra ID pour le SSO (jamais dans le code) | — / — / `common` |
 
 ### Backend Principal (`emsi-forum-backend/.env`)
 
@@ -274,6 +327,8 @@ Puis flashez le QR Code avec **Expo Go**, ou appuyez sur `a` (Android), `i` (iOS
 | `SECRET_KEY` | Clé secrète pour signature JWT | `remplacer_par_une_cle_secrete_aleatoire` |
 | `ALGORITHM` | Algorithme de chiffrement JWT | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Durée de validité du token JWT | `1440` (24 heures) |
+| `CORS_ORIGINS` | Origines web autorisées (les apps natives ne sont pas concernées) | `http://localhost:8081,http://localhost:19006` |
+| `MS_CLIENT_ID` / `MS_CLIENT_SECRET` / `MS_TENANT_ID` | SSO Microsoft Entra ID (vides si non utilisé) | — / — / `common` |
 
 ### Service RAG (`emsi-forum-rag/backend_rag/.env`)
 
