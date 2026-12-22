@@ -36,8 +36,9 @@ def update_profile(
     db.refresh(current_user)
     return current_user
 
+# Endpoint synchrone : FastAPI l'exécute dans un thread, l'écriture disque ne bloque pas la boucle async
 @router.post("/upload-cv", response_model=UserResponse)
-async def upload_cv(
+def upload_cv(
         file: UploadFile = File(...),
         db: Session = Depends(get_db),
         current_user: User = Depends(get_current_user)
@@ -65,9 +66,8 @@ async def upload_cv(
     filename = f"CV_{safe_last_name}_{safe_first_name}_{short_uid}.pdf"
     file_path = os.path.join(UPLOAD_DIR, filename)
 
-    contents = await file.read()
     with open(file_path, "wb") as f:
-        f.write(contents)
+        f.write(file.file.read())
 
     current_user.cv_url = f"/{UPLOAD_DIR}/{filename}"
     db.commit()

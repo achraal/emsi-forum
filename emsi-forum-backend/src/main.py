@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from src.core.config import settings
 from src.core.database import engine, Base
 from src.api import auth, profile, entreprise, interactions, survey, admin, announcements, badge, offers
 from fastapi.staticfiles import StaticFiles
@@ -11,7 +12,7 @@ app = FastAPI(title="EMSI Forum API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
