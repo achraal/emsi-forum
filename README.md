@@ -259,6 +259,8 @@ Puis flashez le QR Code avec **Expo Go**, ou appuyez sur `a` (Android), `i` (iOS
 
 ## 🛡 Qualité & Sécurité (Tests, SonarQube, Trivy)
 
+> 📘 **Guide complet pas à pas** (lecture des résultats, correction, dépannage) : [README-QUALITE.md](README-QUALITE.md)
+
 ### 1. Tests automatisés (`pytest`)
 ```bash
 cd emsi-forum-backend
