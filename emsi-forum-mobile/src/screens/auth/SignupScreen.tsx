@@ -5,7 +5,6 @@ import {
     TextInput,
     TouchableOpacity,
     StyleSheet,
-    Alert,
     ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
@@ -24,6 +23,7 @@ import api from '../../services/api';
 import { RootStackParamList } from '../../navigation/types';
 import { useAuthStore } from '../../store/authStore';
 
+import { showAlert } from '../../utils/alert';
 WebBrowser.maybeCompleteAuthSession();
 
 const COLORS = {
@@ -91,12 +91,12 @@ export default function SignupScreen({ navigation }: Props) {
 
             if (backendRes.data && backendRes.data.access_token) {
                 await setToken(backendRes.data.access_token, backendRes.data.user);
-                Alert.alert('Succès', 'Connexion Microsoft réussie !');
+                showAlert('Succès', 'Connexion Microsoft réussie !');
                 // La navigation vers l'accueil se fera automatiquement selon votre logique de store/stack
             }
         } catch (error: any) {
             console.error("Erreur authentification Microsoft :", error);
-            Alert.alert('Erreur Microsoft', error.response?.data?.detail || 'Impossible de se connecter avec Microsoft.');
+            showAlert('Erreur Microsoft', error.response?.data?.detail || 'Impossible de se connecter avec Microsoft.');
         } finally {
             setMicrosoftLoading(false);
         }
@@ -104,12 +104,12 @@ export default function SignupScreen({ navigation }: Props) {
 
     const handleSignup = async () => {
         if (!firstName || !lastName || !email || !password) {
-            Alert.alert('Champs requis', 'Veuillez remplir tous les champs du formulaire.');
+            showAlert('Champs requis', 'Veuillez remplir tous les champs du formulaire.');
             return;
         }
 
         if (!email.trim().toLowerCase().endsWith('@emsi-edu.ma')) {
-            Alert.alert(
+            showAlert(
                 'Email institutionnel requis',
                 'Vous devez utiliser votre adresse email étudiant (@emsi-edu.ma) pour vous inscrire.'
             );
@@ -125,15 +125,15 @@ export default function SignupScreen({ navigation }: Props) {
                 password: password
             });
 
-            Alert.alert(
+            showAlert(
                 'Compte créé !',
                 'Votre inscription a été effectuée avec succès. Vous pouvez maintenant vous connecter.',
                 [{ text: 'Se connecter', onPress: () => navigation.navigate('Login') }]
             );
         } catch (error: any) {
-            console.error("Erreur d'inscription :", error);
+            console.log("Erreur d'inscription :", error);
             const errorMessage = error.response?.data?.detail || 'Une erreur est survenue lors de l\'inscription.';
-            Alert.alert('Échec de l\'inscription', errorMessage);
+            showAlert('Échec de l\'inscription', errorMessage);
         } finally {
             setLoading(false);
         }

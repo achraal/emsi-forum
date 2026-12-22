@@ -5,7 +5,6 @@ import {
     TextInput,
     TouchableOpacity,
     StyleSheet,
-    Alert,
     ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
@@ -24,6 +23,7 @@ import { useAuthStore, User } from '../../store/authStore';
 import { RootStackParamList } from '../../navigation/types';
 import ForgotPasswordModal from './ForgotPasswordModal';
 
+import { showAlert } from '../../utils/alert';
 // Palette de couleurs extraite de la configuration Tailwind
 const COLORS = {
     primary: '#006b31',
@@ -57,7 +57,7 @@ export default function LoginScreen({ navigation }: Props) {
 
     const handleLogin = async () => {
         if (!email || !password) {
-            Alert.alert('Champs requis', 'Veuillez saisir votre adresse email et votre mot de passe.');
+            showAlert('Champs requis', 'Veuillez saisir votre adresse email et votre mot de passe.');
             return;
         }
 
@@ -87,8 +87,8 @@ export default function LoginScreen({ navigation }: Props) {
             await AsyncStorage.setItem('userData', JSON.stringify(userData));
 
         } catch (error: any) {
-            console.error("Erreur de connexion :", error);
-            Alert.alert('Échec de connexion', 'Adresse email ou mot de passe incorrect.');
+            console.log("Erreur de connexion :", error);
+            showAlert('Échec de connexion', 'Adresse email ou mot de passe incorrect.');
         } finally {
             setLoading(false);
         }
@@ -236,7 +236,7 @@ export default function LoginScreen({ navigation }: Props) {
                             <TouchableOpacity
                                 style={styles.microsoftButton}
                                 activeOpacity={0.8}
-                                onPress={() => Alert.alert('Microsoft OAuth', 'Redirection vers la connexion Microsoft EMSI...')}
+                                onPress={() => showAlert('Microsoft OAuth', 'Redirection vers la connexion Microsoft EMSI...')}
                             >
                                 <View style={styles.msLogoGrid}>
                                     <View style={[styles.msTile, { backgroundColor: '#f25022' }]} />
