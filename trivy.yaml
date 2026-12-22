@@ -1,0 +1,23 @@
+# Configuration Trivy partagée (EMSI-14) — utilisée par `trivy fs`, `trivy config` et `trivy image`
+# Documentation : https://trivy.dev/latest/docs/references/configuration/config-file/
+severity:
+  - CRITICAL
+  - HIGH
+timeout: 20m           # le montage Docker d'un dossier Windows est lent
+exit-code: 1            # échoue (bloquant) dès qu'une vulnérabilité HIGH/CRITICAL est trouvée
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  skip-dirs:
+    - "**/node_modules"
+    - .git
+    - "**/.venv"
+    - "**/.expo"
+    - "**/dist"
+    - "**/__pycache__"
+    - emsi-forum-rag/backend_rag/data
+vulnerability:
+  ignore-unfixed: true  # ne bloque que sur les CVE pour lesquelles un correctif existe
+ignorefile: .trivyignore
