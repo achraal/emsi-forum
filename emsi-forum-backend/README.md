@@ -276,3 +276,30 @@ Un script de pré-remplissage (`src/core/init_db.py`) est fourni pour créer aut
 - Mots de passe chiffrés à l'aide de contextes adaptatifs **Argon2** avec vérification de rehachage transparent.
 - Accès aux routes sensibles strictement restreint par rôle (`student`, `recruiter`, `admin`) via les dépendances `get_current_user` et `get_current_admin`.
 - Uploads de CVs filtrés par type MIME et extension `.pdf` avec assainissement des noms de chemins contre les failles *Path Traversal*.
+
+---
+
+## 🧪 Tests Automatisés
+
+Suite `pytest` + `TestClient` (httpx) couvrant `auth`, `profile`, `enterprises`, `badge`, `offers`, `admin`, `interactions`, `survey`, `announcements` et les correctifs de sécurité. Chaque test s'exécute sur une **base SQLite temporaire et vide** : aucun PostgreSQL n'est nécessaire et vos données ne sont jamais touchées.
+
+```bash
+cd emsi-forum-backend
+uv sync                 # installe aussi les dépendances de dev (pytest, pytest-cov)
+uv run pytest           # tests + couverture dans le terminal + coverage.xml (pour SonarQube)
+uv run pytest -q tests/test_offers.py      # un seul fichier
+uv run pytest -k apply                     # tests dont le nom contient "apply"
+```
+
+| Fichier | Ce qui est vérifié |
+| :--- | :--- |
+| `tests/conftest.py` | Base SQLite isolée, client HTTP, utilisateurs `student` / `admin` / `recruiter`, entreprise de test |
+| `test_auth.py` | Inscription (domaine `@emsi-edu.ma`, doublon), connexion, 401 sans jeton ou jeton invalide |
+| `test_profile.py` | Lecture/mise à jour du profil, upload/téléchargement/suppression du CV PDF, refus des non-PDF |
+| `test_enterprises.py` | CRUD admin, 403 étudiant, 404, format de logo refusé |
+| `test_badge.py` | Scan de badge (403 étudiant, 404 token inconnu), historique, recherche d'étudiants |
+| `test_offers.py` | Offres (rôles, filtres, offres inactives) et Candidature Express (400 sans CV, 409 doublon, statuts, retrait) |
+| `test_admin_interactions_survey.py` | KPIs admin, interactions, enquête de satisfaction, annonces |
+| `test_init_db.py` | Création idempotente de l'admin par défaut |
+
+Le rapport `coverage.xml` (ignoré par git) est lu par SonarQube : voir la section « Qualité & Sécurité » du [README principal](../README.md).
