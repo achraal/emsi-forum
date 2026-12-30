@@ -1,0 +1,175 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Droits minimaux par défaut ; seul le job de publication en reçoit davantage.
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule l'exécution précédente devenue inutile.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (lint + tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: emsi-forum-backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Installer les dépendances
+        run: uv sync --frozen
+      - name: Lint (Ruff, erreurs bloquantes)
+        run: uvx ruff check --select E9,F63,F7,F82 src tests
+      - name: Tests et couverture (échec sous 80 %)
+        run: uv run --frozen pytest --cov-fail-under=80
+      - name: Conserver le rapport de couverture
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-backend
+          path: emsi-forum-backend/coverage.xml
+
+  rag:
+    name: RAG (lint + syntaxe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: emsi-forum-rag/backend_rag
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Lint (Ruff, erreurs bloquantes)
+        run: uvx ruff check --select E9,F63,F7,F82 src
+      - name: Vérifier la syntaxe Python
+        run: uv run --no-project python -m compileall -q src
+      - name: Vérifier que uv.lock correspond à pyproject.toml
+        run: uv lock --check
+
+  mobile:
+    name: Mobile (types + build web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: emsi-forum-mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: emsi-forum-mobile/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Vérifier les types TypeScript
+        run: npx tsc --noEmit
+      - name: Compiler l'application (export web)
+        run: npx expo export --platform web
+
+  security:
+    name: Trivy (${{ matrix.projet }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - projet: emsi-forum-backend
+            exit-code: "1" # bloquant
+          - projet: emsi-forum-mobile
+            exit-code: "0" # informatif : CVE à corriger
+          - projet: emsi-forum-rag
+            exit-code: "0" # informatif : CVE à corriger
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scanner dépendances, secrets et configurations
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ matrix.projet }}
+          trivy-config: trivy.yaml
+          exit-code: ${{ matrix.exit-code }}
+
+  docker:
+    name: Docker (build + démarrage + scan)
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire l'image du backend
+        run: |
+          cp .env.example .env
+          docker compose build backend
+      - name: Démarrer PostgreSQL et le backend
+        run: docker compose up -d --wait --wait-timeout 180 backend
+      - name: Tester l'API démarrée
+        run: |
+          curl --fail --silent --show-error http://localhost:8000/
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8000/api/offers/)
+          echo "GET /api/offers/ sans jeton : HTTP $code (attendu : 401)"
+          test "$code" = "401"
+      - name: Afficher les logs en cas d'échec
+        if: failure()
+        run: docker compose logs
+      - name: Scanner l'image avec Trivy (bloquant)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: emsi-forum-backend:latest
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Exporter l'image validée
+        if: github.event_name == 'push'
+        run: docker save emsi-forum-backend:latest | gzip > backend-image.tar.gz
+      - name: Transmettre l'image au job de publication
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-image
+          path: backend-image.tar.gz
+          retention-days: 1
+
+  publish:
+    name: Publication sur GHCR
+    needs: [backend, rag, mobile, security, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}-backend
+    steps:
+      - name: Récupérer l'image validée
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-image
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publier l'image
+        run: |
+          docker load --input backend-image.tar.gz
+          for tag in latest "sha-${GITHUB_SHA::7}"; do
+            docker tag emsi-forum-backend:latest "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          echo "Image publiée : \`$IMAGE:sha-${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
