@@ -562,7 +562,6 @@ export default function RagChatScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={colors.surface}
       />
 
       {/* Header identique à HomeScreen */}

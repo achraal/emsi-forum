@@ -41,7 +41,6 @@ export default function SettingsScreen() {
         <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
             <StatusBar
                 barStyle={isDark ? "light-content" : "dark-content"}
-                backgroundColor={colors.surface}
             />
 
             {/* Header Fixe */}

@@ -54,7 +54,6 @@ export default function Map2DScreen() {
         <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
             <StatusBar
                 barStyle={isDark ? "light-content" : "dark-content"}
-                backgroundColor={colors.surface}
             />
 
             {/* Header Fixe */}

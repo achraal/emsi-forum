@@ -167,7 +167,7 @@ export default function AdminDashboardScreen({ navigation, route }: Props) {
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            <StatusBar barStyle="dark-content" backgroundColor={COLORS.surface} />
+            <StatusBar barStyle="dark-content" />
 
             {/* Header Fixe */}
             <View style={styles.header}>

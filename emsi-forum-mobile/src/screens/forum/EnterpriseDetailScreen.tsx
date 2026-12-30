@@ -81,7 +81,6 @@ export default function EnterpriseDetailScreen({ route, navigation }: Props) {
         <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
             <StatusBar
                 barStyle={isDark ? "light-content" : "dark-content"}
-                backgroundColor={colors.surface}
             />
 
             {/* Header Fixe avec bouton Retour */}

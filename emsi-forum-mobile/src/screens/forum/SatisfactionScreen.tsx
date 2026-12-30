@@ -98,7 +98,6 @@ export default function SatisfactionScreen({ navigation }: Props) {
         <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
             <StatusBar
                 barStyle={isDark ? "light-content" : "dark-content"}
-                backgroundColor={colors.surface}
             />
 
             {/* Header Fixe avec Bouton Retour */}
