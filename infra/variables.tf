@@ -27,3 +27,33 @@ variable "backend_port" {
   default     = 8000
   description = "Port hôte exposé pour l'API backend"
 }
+
+variable "qdrant_image" {
+  type        = string
+  default     = "qdrant/qdrant:latest"
+  description = "Image Docker de Qdrant"
+}
+
+variable "qdrant_port" {
+  type        = number
+  default     = 6333
+  description = "Port HTTP exposé pour Qdrant"
+}
+
+variable "rag_image" {
+  type        = string
+  default     = "ghcr.io/achraal/emsi-forum-rag:latest"
+  description = "Image Docker du service RAG publiée sur GHCR"
+}
+
+variable "rag_port" {
+  type        = number
+  default     = 8001
+  description = "Port hôte exposé pour l'API RAG"
+}
+
+variable "ollama_url" {
+  type        = string
+  default     = "http://host.docker.internal:11434"
+  description = "URL d'Ollama tournant sur la machine hôte"
+}

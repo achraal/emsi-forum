@@ -13,3 +13,11 @@ output "url_api" {
 output "url_docs" {
   value = "http://localhost:${var.backend_port}/docs"
 }
+
+output "url_qdrant" {
+  value = "http://localhost:${var.qdrant_port}"
+}
+
+output "url_rag" {
+  value = "http://localhost:${var.rag_port}"
+}

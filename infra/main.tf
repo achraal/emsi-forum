@@ -79,3 +79,75 @@ resource "docker_container" "backend" {
     name = docker_network.emsi_net.name
   }
 }
+
+# Volume persistant Qdrant
+resource "docker_volume" "qdrant_data" {
+  name = "${local.prefix}-qdrant-data"
+}
+
+# Images Qdrant et RAG
+resource "docker_image" "qdrant" {
+  name         = var.qdrant_image
+  keep_locally = true
+}
+
+resource "docker_image" "rag" {
+  name         = var.rag_image
+  keep_locally = true
+}
+
+
+# Conteneur Qdrant
+resource "docker_container" "qdrant" {
+  name    = "${local.prefix}-qdrant"
+  image   = docker_image.qdrant.image_id
+  restart = "unless-stopped"
+
+  ports {
+    internal = 6333
+    external = var.qdrant_port
+  }
+
+  ports {
+    internal = 6334
+    external = 6334
+  }
+
+  volumes {
+    volume_name    = docker_volume.qdrant_data.name
+    container_path = "/qdrant/storage"
+  }
+
+  networks_advanced {
+    name    = docker_network.emsi_net.name
+    aliases = ["qdrant"]
+  }
+}
+
+# Conteneur RAG FastAPI
+resource "docker_container" "rag" {
+  name       = "${local.prefix}-rag"
+  image      = docker_image.rag.image_id
+  restart    = "unless-stopped"
+  depends_on = [docker_container.qdrant]
+
+  env = [
+    "QDRANT_URL=http://qdrant:6333",
+    "OLLAMA_URL=${var.ollama_url}"
+  ]
+
+  ports {
+    internal = 8001
+    external = var.rag_port
+  }
+
+  networks_advanced {
+    name    = docker_network.emsi_net.name
+    aliases = ["rag"]
+  }
+
+  host {
+    host = "host.docker.internal"
+    ip   = "host-gateway"
+  }
+}
