@@ -132,9 +132,22 @@ resource "docker_container" "rag" {
   depends_on = [docker_container.qdrant]
 
   env = [
-    "QDRANT_URL=http://qdrant:6333",
-    "OLLAMA_URL=${var.ollama_url}"
+    "OLLAMA_BASE_URL=${var.ollama_url}",
+    "EMBEDDING_MODEL=bge-m3",
+    "LLM_MODEL=qwen3.5:4b",
+    "CLIP_IMAGE_MODEL=clip-ViT-B-32",
+    "CLIP_TEXT_MODEL=clip-ViT-B-32-multilingual-v1",
+    "QDRANT_HOST=qdrant",
+    "QDRANT_PORT=6333",
+    "QDRANT_COLLECTION_NAME=emsi_multimodal_rag",
+    "RAG_K_NEIGHBORS=8",
+    "API_HOST=0.0.0.0",
+    "API_PORT=8001",
+    "SECRET_KEY=${var.secret_key}",
+    "ALGORITHM=HS256"
   ]
+
+
 
   ports {
     internal = 8001
