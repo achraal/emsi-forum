@@ -174,30 +174,30 @@ jobs:
           done
           echo "Image publiée : \`$IMAGE:sha-${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
 
-    publish-rag:
-      name: Publication RAG sur GHCR
-      needs: [rag, security]
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      runs-on: ubuntu-latest
-      timeout-minutes: 25
-      permissions:
-        contents: read
-        packages: write
-      env:
-        IMAGE_RAG: ghcr.io/${{ github.repository }}-rag
-      steps:
-        - uses: actions/checkout@v7
-        - name: Se connecter à GHCR
-          uses: docker/login-action@v4
-          with:
-            registry: ghcr.io
-            username: ${{ github.actor }}
-            password: ${{ secrets.GITHUB_TOKEN }}
-        - name: Construire et publier l'image RAG
-          run: |
-            docker build -t emsi-forum-rag:latest emsi-forum-rag/backend_rag
-            for tag in latest "sha-${GITHUB_SHA::7}"; do
-              docker tag emsi-forum-rag:latest "$IMAGE_RAG:$tag"
-              docker push "$IMAGE_RAG:$tag"
-            done
-            echo "Image RAG publiée : \`$IMAGE_RAG:sha-${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+  publish-rag:
+    name: Publication RAG sur GHCR
+    needs: [rag, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_RAG: ghcr.io/${{ github.repository }}-rag
+    steps:
+      - uses: actions/checkout@v7
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construire et publier l'image RAG
+        run: |
+          docker build -t emsi-forum-rag:latest emsi-forum-rag/backend_rag
+          for tag in latest "sha-${GITHUB_SHA::7}"; do
+            docker tag emsi-forum-rag:latest "$IMAGE_RAG:$tag"
+            docker push "$IMAGE_RAG:$tag"
+          done
+          echo "Image RAG publiée : \`$IMAGE_RAG:sha-${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
