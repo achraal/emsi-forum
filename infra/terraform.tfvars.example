@@ -1,0 +1,4 @@
+environnement = "dev"
+db_password   = "change_me_postgres"
+secret_key    = "change_me_longue_cle_secrete_aleatoire"
+backend_port  = 8000

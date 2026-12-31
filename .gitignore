@@ -49,3 +49,13 @@ htmlcov/
 *.log
 .scannerwork/
 trivy-report*
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
